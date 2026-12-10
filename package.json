@@ -1,0 +1,47 @@
+{
+  "name": "homeops-ai",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node scripts/vitest.mjs run --project unit",
+    "test:rls": "node scripts/vitest.mjs run --project rls",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "webkit:se": "playwright wk --device=\"iPhone SE (3rd gen)\" http://localhost:3000",
+    "webkit:max": "playwright wk --device=\"iPhone 14 Pro Max\" http://localhost:3000"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "lucide-react": "^1.87.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^5.1.2",
+    "dotenv": "^18.0.10",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "playwright": "^1.65.2",
+    "supabase": "^3.5.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

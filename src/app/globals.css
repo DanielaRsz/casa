@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+/* Tokens de HomeOps AI: verde fresco, tarjetas blancas y esquinas redondeadas. */
+@theme {
+  --color-brand: #2e7d32; /* verde: comida fresca, cero desperdicio */
+  --color-brand-dark: #1b5e20;
+  --color-brand-soft: #edf6e9;
+  --color-ai: #0f766e; /* verde azulado: funciones inteligentes */
+  --color-ai-soft: #e9f7f3;
+  --color-canvas: #f6f8f3;
+  --color-protein: #6366f1;
+  --color-carbs: #f59e0b;
+  --color-fat: #ec4899;
+  --color-fiber: #10b981;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-float: float 4s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes pop {
+    0% {
+      transform: scale(0.92);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+}
+
+/* Safe areas del iPhone (notch e indicador de inicio); constitución II. */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility px-safe {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Tarjeta base: blanca, redondeada y con sombra suave. */
+@utility card {
+  border-radius: 1.5rem;
+  background-color: white;
+  border: 1px solid rgb(15 23 42 / 0.06);
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 8px 24px -12px rgb(15 23 42 / 0.12);
+}
+
+/* Vidrio esmerilado para barras flotantes. */
+@utility glass {
+  background-color: rgb(255 255 255 / 0.78);
+  backdrop-filter: saturate(1.6) blur(18px);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px);
+}
+
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, #4caf50 0%, #2e7d32 55%, #1b5e20 100%);
+}
+@utility bg-ai-gradient {
+  background-image: linear-gradient(135deg, #2e7d32 0%, #0f766e 60%, #0e7490 100%);
+}
+@utility bg-hero {
+  background-image:
+    radial-gradient(120% 90% at 100% 0%, rgb(163 230 53 / 0.28) 0%, transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgb(20 184 166 / 0.3) 0%, transparent 60%),
+    linear-gradient(135deg, #1b5e20 0%, #2e7d32 55%, #388e3c 100%);
+}
+@utility text-gradient {
+  background-image: linear-gradient(135deg, #2e7d32, #0f766e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility skeleton {
+  background-image: linear-gradient(90deg, #e8eee4 0%, #f5f8f2 50%, #e8eee4 100%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+@utility pressable {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Fondo fuera del marco móvil en escritorio. */
+  body {
+    @apply bg-neutral-200 text-neutral-900 antialiased;
+    background-image:
+      radial-gradient(60% 50% at 10% 0%, rgb(76 175 80 / 0.16), transparent 70%),
+      radial-gradient(50% 50% at 90% 100%, rgb(20 184 166 / 0.12), transparent 70%);
+  }
+
+  /* Ningún input por debajo de 16 px, para que Safari no haga zoom (constitución II). */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+
+  dialog[open] {
+    animation: var(--animate-fade-up);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

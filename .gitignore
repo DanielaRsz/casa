@@ -1,0 +1,35 @@
+# Dependencias
+node_modules/
+
+# Next.js / build
+.next/
+out/
+build/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+
+# Entorno y secretos (nunca en git; constitución III)
+.env*
+!.env.example
+
+# Vercel / Supabase
+.vercel/
+supabase/.temp/
+supabase/.branches/
+
+# Claude Code (configuración local)
+.claude/settings.local.json
+
+# Logs y sistema
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+
+# Playwright
+test-results/
+playwright-report/
