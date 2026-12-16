@@ -190,7 +190,7 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["http://127.0.0.1:3000"],
+    "additional_redirect_urls": ["http://127.0.0.1:3000", "http://localhost:3000/auth/confirmar", "http://127.0.0.1:3000/auth/confirmar"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -202,8 +202,9 @@
     // Allows refresh tokens to be reused after expiry, up to the specified interval in seconds.
     // Requires enable_refresh_token_rotation = true.
     "refresh_token_reuse_interval": 10,
-    // CasaWeb: sin registro público (FR-001). Solo el superadministrador crea cuentas.
-    "enable_signup": false,
+    // Registro público (D9, 2026-12-10; reemplaza la parte de FR-001 que lo prohibía).
+    // En el proyecto remoto se activa aparte (Authentication → Sign In / Providers).
+    "enable_signup": true,
     // Allow/disallow anonymous sign-ins to your project.
     "enable_anonymous_sign_ins": false,
     // Allow/disallow testing manual linking of accounts

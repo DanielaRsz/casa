@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/core/ui/Button";
 import { saveExploreRecipe } from "../library-actions";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 /** Guarda la receta de ejemplo en «Mis recetas»; la IA escribe la preparación paso a paso. */
 export function SaveExploreButton({ slug, savedId }: { slug: string; savedId: string | null }) {
@@ -33,7 +34,7 @@ export function SaveExploreButton({ slug, savedId }: { slug: string; savedId: st
         {pending ? "Escribiendo la preparación…" : "Guardar y ver paso a paso"}
       </Button>
       <p className="text-center text-xs text-neutral-500">La IA escribe los pasos una sola vez, adaptados a tu hogar.</p>
-      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
+      <ErrorDialog error={error} onClose={() => setError(null)} />
     </div>
   );
 }

@@ -5,8 +5,9 @@ import { publicEnv } from "@/core/env-public";
 
 /**
  * Cliente con la service role: IGNORA RLS. Usarlo únicamente desde `src/modules/admin/` (alta,
- * baja y bloqueo de cuentas) y `src/modules/auth/` (marcar el cambio de contraseña), y nunca
- * para leer datos de usuarios (contracts/app-interfaces.md).
+ * baja y bloqueo de cuentas), `src/modules/auth/` (marcar el cambio de contraseña) y
+ * `src/modules/wardrobe/cleanup.ts` (borrar fotos huérfanas de ropa), y nunca para leer datos de
+ * usuarios (contracts/app-interfaces.md).
  */
 export function createSupabaseAdminClient() {
   const { supabaseUrl } = publicEnv();

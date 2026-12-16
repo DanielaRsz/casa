@@ -1,4 +1,5 @@
 import { useId, type InputHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { PasswordInput } from "./PasswordInput";
 
 type Common = { label: string; name: string; error?: string | undefined; hint?: string };
 type InputProps = Common & { multiline?: false } & Omit<InputHTMLAttributes<HTMLInputElement>, "name">;
@@ -29,6 +30,8 @@ export function Field(props: InputProps | TextareaProps) {
       </label>
       {props.multiline ? (
         <textarea {...stripCommon(props)} {...shared} rows={props.rows ?? 3} />
+      ) : props.type === "password" ? (
+        <PasswordInput {...stripCommon(props)} {...shared} />
       ) : (
         <input {...stripCommon(props)} {...shared} />
       )}

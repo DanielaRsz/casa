@@ -8,6 +8,7 @@ import { PhotoPicker } from "./PhotoPicker";
 import { ReviewList, type PantryStockItem } from "./ReviewList";
 import { TicketCropper } from "./TicketCropper";
 import { useCaptureFlow } from "./useCaptureFlow";
+import { explainError } from "@/core/errors/explain";
 
 /** Flujo completo de captura: fotos → (recorte) → detección → revisión → alacena (US2). */
 export function CaptureFlow({ pantry }: { pantry: PantryStockItem[] }) {
@@ -46,7 +47,8 @@ export function CaptureFlow({ pantry }: { pantry: PantryStockItem[] }) {
 
   const errorBox = error ? (
     <div role="alert" className="flex flex-col gap-2 rounded-xl bg-red-50 p-4 text-sm text-red-800">
-      <p>{error.message}</p>
+      <p className="font-medium">{error.message}</p>
+      <p className="text-xs text-red-700/90"><span className="font-semibold">¿Por qué pasó?</span> {explainError(error).why}</p>
       {error.code === "SIN_DETECCION" ? (
         <div className="grid grid-cols-2 gap-2">
           <Button variant="secundario" onClick={() => flow.setError(null)}>Tomar otra foto</Button>

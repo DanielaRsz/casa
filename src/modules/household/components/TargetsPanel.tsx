@@ -22,7 +22,7 @@ export function TargetsPanel({ draft, targets }: { draft: MemberDraft; targets: 
   return (
     <section aria-label={`Metas de ${draft.name}`} className="flex flex-col gap-3 rounded-3xl bg-hero p-4 text-white shadow-lg">
       <div className="flex items-center gap-4">
-        <MacroRing tone="dark" value={targets.kcal} target={targets.kcal} label={targets.kcal.toLocaleString("es-MX")} sublabel="kcal al día" />
+        <MacroRing tone="dark" value={targets.kcal} target={targets.kcal} label={targets.kcal.toLocaleString("es-MX")} sublabel={targets.manual ? "kcal · manual" : "kcal al día"} />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           {macros.map((macro) => (
             <div key={macro.label} className="flex flex-col gap-1">
@@ -52,6 +52,12 @@ export function TargetsPanel({ draft, targets }: { draft: MemberDraft; targets: 
       </dl>
       <p className="flex items-center gap-1.5 text-xs text-white/80">
         <Droplet aria-hidden className="size-3.5" /> {targets.bmiLabel} · gasta ~{targets.tdee.toLocaleString("es-MX")} kcal al día
+      </p>
+      <p className="text-xs text-white/80">
+        {targets.balance === 0
+          ? "Meta igual a tu gasto: peso estable."
+          : `${targets.balance < 0 ? "Déficit" : "Superávit"} de ${Math.abs(targets.balance).toLocaleString("es-MX")} kcal (${Math.round((Math.abs(targets.balance) / targets.tdee) * 100)} % de tu gasto) · ≈ ${targets.weeklyKg < 0 ? "−" : "+"}${Math.abs(targets.weeklyKg).toLocaleString("es-MX", { maximumFractionDigits: 2 })} kg por semana`}
+        {targets.manual ? ` · ajuste manual (según objetivo serían ${targets.autoKcal.toLocaleString("es-MX")} kcal)` : ""}
       </p>
       <ul className="flex flex-col gap-1.5 text-sm text-white/90">
         {targets.tips.map((tip) => (

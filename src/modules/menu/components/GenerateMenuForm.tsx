@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/core/ui/ConfirmDialog";
 import { Field } from "@/core/ui/Field";
 import type { ActionError, ActionResult } from "@/core/result";
 import { GenerationProgress } from "./GenerationProgress";
+import { explainError } from "@/core/errors/explain";
 
 type Props = { today: string; maxDate: string; hasActiveMenu: boolean };
 type Generated = { menuId: string; unusedPantry: string[] };
@@ -82,6 +83,7 @@ function GenerationError({ error }: { error: ActionError }) {
   return (
     <div role="alert" className="flex flex-col gap-2 rounded-xl bg-red-50 p-4 text-sm text-red-800">
       <p className="font-medium">{error.message}</p>
+      <p className="text-xs text-red-700/90"><span className="font-semibold">¿Por qué pasó?</span> {explainError(error).why}</p>
       {error.code === "PERFIL_INCOMPLETO" ? (
         <Link href="/perfil" className="font-medium underline">Completar mi perfil</Link>
       ) : null}

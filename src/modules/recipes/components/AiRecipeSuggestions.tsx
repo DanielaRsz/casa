@@ -8,6 +8,7 @@ import { MEAL_LABEL, MEALS, type Meal } from "@/modules/menu/schemas";
 import { postJson } from "@/core/post-json";
 import type { SuggestedRecipe } from "../schemas";
 import { SuggestedRecipeCard } from "./SuggestedRecipeCard";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 /** Pide a la IA 3 recetas nuevas balanceadas para el hogar; cada una se puede guardar. */
 export function AiRecipeSuggestions() {
@@ -46,7 +47,7 @@ export function AiRecipeSuggestions() {
         {state.loading ? null : <Sparkles aria-hidden className="size-5" />}
         {state.loading ? "Creando recetas…" : recipes.length > 0 ? "Sugerir otras" : "Sugerir recetas"}
       </Button>
-      {state.error ? <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p> : null}
+      <ErrorDialog error={state.error} onClose={() => setState((current) => ({ ...current, error: null }))} />
       {state.loading ? (
         <div className="flex flex-col gap-3" aria-busy>
           {[0, 1, 2].map((row) => <div key={row} className="skeleton h-28 rounded-3xl" />)}

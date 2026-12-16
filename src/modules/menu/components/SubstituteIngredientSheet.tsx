@@ -9,6 +9,7 @@ import { postJson } from "@/core/post-json";
 import type { ActionError } from "@/core/result";
 import { UNITS, type Unit } from "@/core/units";
 import type { StoredIngredient } from "../queries";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 type Props = { dishId: string; ingredients: StoredIngredient[]; cooked: boolean };
 const SELECT = "min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 text-base";
@@ -75,9 +76,7 @@ export function SubstituteIngredientSheet({ dishId, ingredients, cooked }: Props
               </select>
             </label>
           </div>
-          {error && !error.fieldErrors?.replacement ? (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error.message}</p>
-          ) : null}
+          <ErrorDialog error={error && !error.fieldErrors?.replacement ? error : null} />
           <div className="grid grid-cols-2 gap-3">
             <Button variant="fantasma" onClick={() => dialogRef.current?.close()} disabled={pending}>Cancelar</Button>
             <Button onClick={submit} pending={pending} disabled={name.trim() === "" || quantity === ""}>Sustituir</Button>

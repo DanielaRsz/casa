@@ -33,6 +33,15 @@ export const GOAL_INFO: Record<Goal, { label: string; hint: string; emoji: strin
   "subir-musculo": { label: "Subir músculo", hint: "Superávit ligero y proteína alta.", emoji: "💪" },
 };
 
+/** Ajuste manual de calorías (kcal/día) respecto al gasto diario estimado. */
+export const KCAL_ADJUST_MIN = -1500;
+export const KCAL_ADJUST_MAX = 1500;
+export const KCAL_ADJUST_STEP = 50;
+/** Nunca se planea menos de esto al día, aunque el ajuste manual lo pida. */
+export const KCAL_HARD_MIN = 1000;
+/** kcal que equivalen aproximadamente a 1 kg de peso corporal. */
+export const KCAL_PER_KG = 7700;
+
 const optionalNumber = (min: number, max: number, label: string) =>
   z
     .union([z.number(), z.string(), z.null()])
@@ -80,6 +89,14 @@ export const HouseholdMemberSchema = z.object({
   build: z.enum(BUILDS).default("media"),
   activity: z.enum(ACTIVITIES).default("ligera"),
   goal: z.enum(GOALS).default("mantener"),
+  /** Ajuste manual (kcal/día) sobre el gasto diario; null = automático según el objetivo. */
+  kcalAdjust: z
+    .number()
+    .int()
+    .min(KCAL_ADJUST_MIN, { error: `El ajuste de calorías va de ${KCAL_ADJUST_MIN} a +${KCAL_ADJUST_MAX} kcal.` })
+    .max(KCAL_ADJUST_MAX, { error: `El ajuste de calorías va de ${KCAL_ADJUST_MIN} a +${KCAL_ADJUST_MAX} kcal.` })
+    .nullable()
+    .default(null),
   conditions: z
     .array(HealthConditionSchema)
     .max(12)
@@ -137,6 +154,7 @@ export function blankMember(index: number, conditions: HealthCondition[] = [], s
     build: "media",
     activity: "ligera",
     goal: "mantener",
+    kcalAdjust: null,
     conditions,
     likes: [],
     dislikes: [],
@@ -167,7 +185,119 @@ export type MacroTargets = {
   bmiLabel: string;
   /** Recomendaciones personalizadas. */
   tips: string[];
+  /** Meta automática según el objetivo (la que se usaría sin ajuste manual). */
+  autoKcal: number;
+  /** true si la meta viene del ajuste manual. */
+  manual: boolean;
+  /** Diferencia de la meta contra el gasto diario (negativa = déficit). */
+  balance: number;
+  /** Cambio de peso esperado por semana (kg; negativo = bajar). */
+  weeklyKg: number;
+  /** Problemas o contradicciones de la meta, de más a menos graves. */
+  warnings: CalorieWarning[];
 };
+
+export type CalorieWarning = { level: "alto" | "medio" | "info"; text: string };
+
+const fmtKg = (kg: number) => Math.abs(kg).toLocaleString("es-MX", { maximumFractionDigits: 2 });
+const fmtKcal = (kcal: number) => Math.round(kcal).toLocaleString("es-MX");
+
+type WarningInput = {
+  member: HouseholdMember;
+  adult: boolean;
+  kcal: number;
+  tdee: number;
+  bmr: number;
+  bmi: number;
+  manual: boolean;
+  clampedToMin: boolean;
+};
+
+/**
+ * Problemas que puede causar la meta: contradicciones con el objetivo, déficits o superávits
+ * excesivos y combinaciones riesgosas con el IMC o los padecimientos.
+ */
+export function calorieWarnings({ member, adult, kcal, tdee, bmr, bmi, manual, clampedToMin }: WarningInput): CalorieWarning[] {
+  const warnings: CalorieWarning[] = [];
+  const add = (level: CalorieWarning["level"], text: string) => warnings.push({ level, text });
+
+  if (!adult) {
+    if (member.kcalAdjust !== null) {
+      add("info", "En menores de edad no se aplica el ajuste manual: su meta es la de su gasto para crecer bien.");
+    }
+    return warnings;
+  }
+
+  const balance = kcal - tdee;
+  const share = balance / tdee;
+  const weekly = (balance * 7) / KCAL_PER_KG;
+  const weightKg = member.weightKg ?? 0;
+  const floor = member.sex === "hombre" ? 1500 : 1200;
+  const has = (condition: HealthCondition) => member.conditions.includes(condition);
+
+  // Contradicciones con el objetivo.
+  if (member.goal === "bajar-grasa" && balance > 0) {
+    add("alto", `Contradice tu objetivo: con superávit vas a subir ~${fmtKg(weekly)} kg por semana en lugar de bajar grasa.`);
+  } else if (member.goal === "bajar-grasa" && manual && balance > -150) {
+    add("medio", "El déficit es tan pequeño que el avance casi no se notará; un déficit de 300 a 500 kcal es más efectivo.");
+  }
+  if (member.goal === "subir-musculo" && balance < 0) {
+    add("alto", "Contradice tu objetivo: con déficit casi no se gana músculo (salvo principiantes o personas con sobrepeso, en «recomposición») y la fuerza suele estancarse.");
+  }
+  if (member.goal === "mantener" && Math.abs(balance) >= 200) {
+    add("medio", `Tu objetivo es mantener, pero con este ajuste tu peso cambiaría ~${fmtKg(weekly)} kg por semana (~${fmtKg(weekly * 4.3)} kg al mes).`);
+  }
+
+  // Déficit excesivo.
+  if (share <= -0.25) {
+    add("alto", `Super-déficit (${Math.round(-share * 100)} % de tu gasto): riesgo de perder músculo, fatiga, mareos, irritabilidad, caída de cabello, alteraciones menstruales, cálculos biliares y efecto rebote al terminar.`);
+  }
+  if (weightKg > 0 && -weekly > weightKg * 0.01) {
+    add("alto", `Bajarías ~${fmtKg(weekly)} kg por semana, más del 1 % de tu peso: a ese ritmo buena parte de lo que se pierde es músculo y agua.`);
+  }
+  if (kcal < bmr) {
+    add("alto", `Comes menos que tu gasto basal (${fmtKcal(bmr)} kcal, lo que tu cuerpo gasta en reposo). Sostenerlo baja la energía y frena el metabolismo.`);
+  }
+  if (kcal < floor) {
+    add("alto", `Con menos de ${fmtKcal(floor)} kcal es muy difícil cubrir vitaminas, minerales y proteína: hazlo solo con supervisión médica.`);
+  }
+  if (clampedToMin) {
+    add("info", `No planeamos menos de ${fmtKcal(KCAL_HARD_MIN)} kcal al día: se usó ese mínimo.`);
+  }
+
+  // Superávit excesivo.
+  if (share >= 0.2 || balance >= 600) {
+    add("medio", "Superávit alto: la mayor parte de lo que subas será grasa, no músculo. Para ganar músculo bastan 250 a 500 kcal extra.");
+  }
+  if (balance > 0 && member.goal === "subir-musculo" && member.activity === "sedentaria") {
+    add("medio", "Sin entrenamiento de fuerza, el superávit se convierte sobre todo en grasa.");
+  }
+
+  // IMC.
+  if (bmi < 18.5 && balance < 0) {
+    add("alto", `Ya tienes bajo peso (IMC ${bmi.toFixed(1)}): un déficit no es recomendable.`);
+  }
+  if (bmi >= 30 && balance > 0) {
+    add("medio", `Con IMC de ${bmi.toFixed(1)}, un superávit aumenta el riesgo de diabetes, presión alta y problemas de articulaciones.`);
+  }
+
+  // Padecimientos.
+  if ((has("diabetes") || has("resistencia-insulina")) && share <= -0.2) {
+    add("alto", "Con diabetes o resistencia a la insulina, un déficit fuerte puede causar hipoglucemias si usas insulina o medicamentos: ajústalo con tu médico.");
+  }
+  if (has("acido-urico") && share <= -0.2) {
+    add("medio", "Bajar de peso rápido eleva el ácido úrico y puede detonar una crisis de gota.");
+  }
+  if (has("anemia") && share <= -0.2) {
+    add("medio", "Con anemia, comer mucho menos dificulta cubrir el hierro que necesitas.");
+  }
+  if (has("hipotiroidismo") && share <= -0.25) {
+    add("medio", "Con hipotiroidismo el gasto suele ser menor al estimado: un déficit tan fuerte cansa más y rinde menos.");
+  }
+
+  const order = { alto: 0, medio: 1, info: 2 } as const;
+  return warnings.sort((a, b) => order[a.level] - order[b.level]);
+}
 
 function bmiLabel(bmi: number, age: number): string {
   if (age < 18) return "Consulta las tablas pediátricas";
@@ -195,11 +325,17 @@ export function computeTargets(member: HouseholdMember): MacroTargets | null {
   const tdee = bmr * ACTIVITY_INFO[member.activity].factor;
   const bmi = weightKg / (heightCm / 100) ** 2;
 
-  let kcal = tdee;
-  if (adult && member.goal === "bajar-grasa") kcal = tdee * 0.8;
-  if (adult && member.goal === "subir-musculo") kcal = tdee * 1.1;
+  let autoKcal = tdee;
+  if (adult && member.goal === "bajar-grasa") autoKcal = tdee * 0.8;
+  if (adult && member.goal === "subir-musculo") autoKcal = tdee * 1.1;
   const floor = adult ? (member.sex === "hombre" ? 1500 : 1200) : 1000;
-  kcal = Math.max(kcal, floor, adult ? bmr : 0);
+  autoKcal = Math.max(autoKcal, floor, adult ? bmr : 0);
+
+  // Ajuste manual (solo adultos): gasto diario ± ajuste, sin bajar del mínimo absoluto.
+  const manual = adult && member.kcalAdjust !== null;
+  const wanted = manual ? tdee + member.kcalAdjust! : autoKcal;
+  const clampedToMin = manual && wanted < KCAL_HARD_MIN;
+  const kcal = manual ? Math.max(wanted, KCAL_HARD_MIN) : autoKcal;
 
   // Proteína por kg; en personas con obesidad se usa un peso de referencia (IMC 25).
   const refWeight = adult && bmi > 30 ? 25 * (heightCm / 100) ** 2 : weightKg;
@@ -229,6 +365,8 @@ export function computeTargets(member: HouseholdMember): MacroTargets | null {
   const tips: string[] = [];
   if (!adult) {
     tips.push("En menores de edad no se aplican déficits: prioriza variedad, fruta, verdura y proteína.");
+  } else if (manual) {
+    tips.push(`Meta ajustada a mano: ${kcal >= tdee ? "+" : "−"}${fmtKcal(Math.abs(kcal - tdee))} kcal sobre tu gasto. Revisa tu peso cada 2 semanas y corrige si avanzas más rápido o más lento de lo esperado.`);
   } else if (member.goal === "bajar-grasa") {
     tips.push(`Un déficit moderado (~${Math.round(tdee - kcal)} kcal al día) permite bajar de 0.3 a 0.7 kg por semana sin perder músculo.`);
     tips.push("Llena medio plato con verduras y reparte la proteína en las 3 comidas.");
@@ -255,6 +393,11 @@ export function computeTargets(member: HouseholdMember): MacroTargets | null {
     bmi: Math.round(bmi * 10) / 10,
     bmiLabel: bmiLabel(bmi, age),
     tips,
+    autoKcal: round5(autoKcal),
+    manual,
+    balance: round5(kcal) - Math.round(tdee),
+    weeklyKg: Math.round((((round5(kcal) - tdee) * 7) / KCAL_PER_KG) * 100) / 100,
+    warnings: calorieWarnings({ member, adult, kcal, tdee, bmr, bmi, manual, clampedToMin }),
   };
 }
 
@@ -287,7 +430,7 @@ export function averageTargets(members: readonly HouseholdMember[]): MacroTarget
   const avg = (key: "kcal" | "protein_g" | "carbs_g" | "fat_g" | "fiber_g") =>
     Math.round(targets.reduce((sum, target) => sum + target[key], 0) / targets.length);
   const [first] = targets;
-  return { ...first!, kcal: avg("kcal"), protein_g: avg("protein_g"), carbs_g: avg("carbs_g"), fat_g: avg("fat_g"), fiber_g: avg("fiber_g"), tips: [] };
+  return { ...first!, kcal: avg("kcal"), protein_g: avg("protein_g"), carbs_g: avg("carbs_g"), fat_g: avg("fat_g"), fiber_g: avg("fiber_g"), tips: [], warnings: [] };
 }
 
 /** Colores de avatar por posición. */

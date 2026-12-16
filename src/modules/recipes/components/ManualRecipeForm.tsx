@@ -10,6 +10,7 @@ import { createManualRecipe } from "../library-actions";
 import { estimateNutrition } from "../lib/estimate-nutrition";
 import { IngredientRows, newIngredient, type IngredientDraft } from "./IngredientRows";
 import { StepsEditor } from "./StepsEditor";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 const INPUT = "w-full rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-base shadow-sm focus:outline-2 focus:outline-brand";
 const CHIP = "pressable min-h-10 rounded-full px-3 text-sm font-semibold";
@@ -30,7 +31,6 @@ export function ManualRecipeForm({ defaultServings }: { defaultServings: number 
     () => estimateNutrition(filled.map((row) => ({ name: row.name, quantity: Number(row.quantity.replace(",", ".")) || 0, unit: row.unit })), servings),
     [filled, servings],
   );
-  const messages = error?.fieldErrors ? Object.values(error.fieldErrors).flat() : error ? [error.message] : [];
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -92,11 +92,7 @@ export function ManualRecipeForm({ defaultServings }: { defaultServings: number 
         <StepsEditor steps={steps} onChange={setSteps} />
       </section>
 
-      {messages.length > 0 ? (
-        <ul role="alert" className="rounded-2xl bg-red-50 px-3 py-2 text-sm text-red-700">
-          {[...new Set(messages)].map((message) => <li key={message}>{message}</li>)}
-        </ul>
-      ) : null}
+      <ErrorDialog error={error} onClose={() => setError(null)} />
       <Button type="submit" pending={pending} className="min-h-14 w-full text-lg">Guardar receta</Button>
     </form>
   );

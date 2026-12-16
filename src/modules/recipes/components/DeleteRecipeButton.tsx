@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/core/ui/ConfirmDialog";
 import { deleteRecipe } from "../actions";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 /** Elimina la receta guardada (redirige a /recetas al terminar). */
 export function DeleteRecipeButton({ id, name }: { id: string; name: string }) {
@@ -30,7 +31,7 @@ export function DeleteRecipeButton({ id, name }: { id: string; name: string }) {
           }
         }}
       />
-      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
+      <ErrorDialog error={error} onClose={() => setError(null)} />
     </div>
   );
 }

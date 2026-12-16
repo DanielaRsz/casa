@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/core/ui/ConfirmDialog";
 import { Field } from "@/core/ui/Field";
 import type { ActionError } from "@/core/result";
 import { adoptSampleMenu } from "../actions";
+import { explainError } from "@/core/errors/explain";
 
 type Props = { sampleId: string; today: string; maxDate: string; hasActiveMenu: boolean; blocked: boolean };
 
@@ -45,6 +46,7 @@ export function AdoptSampleForm({ sampleId, today, maxDate, hasActiveMenu, block
       {error && !error.fieldErrors ? (
         <div role="alert" className="flex flex-col gap-1 rounded-xl bg-red-50 p-4 text-sm text-red-800">
           <p className="font-medium">{error.message}</p>
+          <p className="text-xs text-red-700/90"><span className="font-semibold">¿Por qué pasó?</span> {explainError(error).why}</p>
           {error.code === "PERFIL_INCOMPLETO" ? <Link href="/perfil" className="font-medium underline">Completar mi perfil</Link> : null}
         </div>
       ) : null}

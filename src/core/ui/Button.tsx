@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
 import { Spinner } from "./Spinner";
 
 export type ButtonVariant = "primario" | "secundario" | "peligro" | "fantasma" | "ia";
@@ -24,6 +24,7 @@ export function buttonClasses(variant: ButtonVariant = "primario", className = "
 }
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
+  ref?: Ref<HTMLButtonElement>;
   variant?: ButtonVariant;
   /** Muestra el spinner y deshabilita el botón mientras termina una acción. */
   pending?: boolean;

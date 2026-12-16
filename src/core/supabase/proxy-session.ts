@@ -6,6 +6,8 @@ import { isSupabaseConfigured, publicEnv } from "@/core/env-public";
 export function isPublicPath(pathname: string): boolean {
   return (
     pathname === "/login" ||
+    pathname === "/registro" ||
+    pathname === "/auth/confirmar" ||
     pathname === "/manifest.webmanifest" ||
     pathname === "/favicon.ico" ||
     pathname.startsWith("/icons/")

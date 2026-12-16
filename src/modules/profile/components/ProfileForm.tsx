@@ -9,6 +9,7 @@ import { MembersEditor, parseDraft, toDraft, type MemberDraft } from "@/modules/
 import { updateProfile } from "../actions";
 import type { Profile } from "../schemas";
 import { TagListInput } from "./TagListInput";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 const RESTRICTION_SUGGESTIONS = ["sin mariscos", "sin gluten", "sin lácteos", "sin cerdo", "vegetariano"];
 
@@ -40,6 +41,8 @@ function SectionTitle({ icon: Icon, title, hint }: { icon: typeof Wallet; title:
 export function ProfileForm({ profile }: { profile: Profile }) {
   const [budget, setBudget] = useState(profile.budgetCents === null ? "" : String(profile.budgetCents / 100));
   const [members, setMembers] = useState<MemberDraft[]>(() => initialMembers(profile));
+  // Peso de cada integrante tal como se cargó: si no se edita, al guardar vale el vigente.
+  const [loadedWeights, setLoadedWeights] = useState(() => new Map(profile.members.map((member) => [member.id, toDraft(member).weightKg])));
   // Aquí solo se edita lo de todo el hogar; lo de cada integrante vive en su tarjeta.
   const [favorites, setFavorites] = useState(() => householdOnly(profile.favoriteDishes, profile.members, "likes"));
   const [disliked, setDisliked] = useState(() => householdOnly(profile.dislikedIngredients, profile.members, "dislikes"));
@@ -58,6 +61,9 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       return;
     }
     startTransition(async () => {
+      const keepWeightIds = members
+        .filter((member) => loadedWeights.has(member.id) && loadedWeights.get(member.id) === member.weightKg)
+        .map((member) => member.id);
       const result = await updateProfile({
         budgetCents: budget,
         householdSize: members.length,
@@ -65,10 +71,11 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         dislikedIngredients: disliked,
         restrictions,
         members,
-      });
+      }, keepWeightIds);
       if (result.ok) {
         // Los integrantes nuevos reciben su identificador definitivo: se guardan una sola vez.
         setMembers(result.data.members.map(toDraft));
+        setLoadedWeights(new Map(result.data.members.map((member) => [member.id, toDraft(member).weightKg])));
       }
       setError(result.ok ? null : result.error);
       setSaved(result.ok);
@@ -116,9 +123,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
           error={fieldError("restrictions")} />
       </section>
 
-      {error && (!error.fieldErrors || error.fieldErrors.members) ? (
-        <p role="alert" className="rounded-2xl bg-red-50 px-3 py-2 text-sm text-red-700">{error.message}</p>
-      ) : null}
+      <ErrorDialog error={error} onClose={() => setError(null)} />
       {saved ? (
         <p role="status" className="animate-pop rounded-2xl bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800">
           ✓ Perfil guardado. Tu próximo menú usará estas metas.

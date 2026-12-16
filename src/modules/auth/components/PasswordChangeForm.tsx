@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Button } from "@/core/ui/Button";
 import { Field } from "@/core/ui/Field";
 import { changePassword, type ChangePasswordState } from "../actions";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 type Props = {
   /** `perfil`: no redirige al terminar y muestra una confirmación. */
@@ -36,11 +37,7 @@ export function PasswordChangeForm({ origen = "primer-acceso" }: Props) {
         required
         error={error?.fieldErrors?.confirm?.[0]}
       />
-      {error && !error.fieldErrors ? (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {error.message}
-        </p>
-      ) : null}
+      <ErrorDialog error={error} />
       {done ? (
         <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
           Contraseña actualizada.

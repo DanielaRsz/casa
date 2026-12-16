@@ -3,6 +3,7 @@
 import { useOptimistic, useState, useTransition } from "react";
 import { Check } from "lucide-react";
 import { markPurchased } from "../actions";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 type Props = { itemId: string; name: string; purchased: boolean; disabled?: boolean };
 
@@ -42,7 +43,7 @@ export function PurchaseCheckbox({ itemId, name, purchased, disabled = false }: 
           {optimistic ? <Check aria-hidden className="size-5" strokeWidth={3} /> : null}
         </span>
       </button>
-      {error ? <span role="alert" className="sr-only">{error}</span> : null}
+      <ErrorDialog error={error} onClose={() => setError(null)} />
     </div>
   );
 }

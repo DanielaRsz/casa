@@ -6,6 +6,7 @@ import { Shuffle } from "lucide-react";
 import { Button } from "@/core/ui/Button";
 import { ConfirmDialog } from "@/core/ui/ConfirmDialog";
 import { postJson } from "@/core/post-json";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 type Props = { dishId: string; cooked: boolean };
 
@@ -49,7 +50,7 @@ export function ReplaceDishButton({ dishId, cooked }: Props) {
           {label}
         </Button>
       )}
-      {message ? <p role="alert" className="text-sm text-red-600">{message}</p> : null}
+      <ErrorDialog error={message} onClose={() => setMessage(null)} />
     </div>
   );
 }

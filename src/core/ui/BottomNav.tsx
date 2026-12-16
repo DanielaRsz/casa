@@ -28,7 +28,7 @@ const LEFT: Tab[] = [
 ];
 const RIGHT: Tab[] = [
   { href: "/recetas", label: "Recetas", icon: BookOpen, isActive: startsWith("/recetas") },
-  { href: "/perfil", label: "Perfil", icon: UserRound, isActive: startsWith("/perfil") },
+  { href: "/perfil", label: "Perfil", icon: UserRound, isActive: (path) => ["/perfil", "/cuerpo", "/ropa"].some((prefix) => startsWith(prefix)(path)) },
 ];
 
 function TabLink({ tab, pathname }: { tab: Tab; pathname: string }) {

@@ -4,8 +4,9 @@ import { useActionState } from "react";
 import { Button } from "@/core/ui/Button";
 import { Field } from "@/core/ui/Field";
 import { signIn, type SignInState } from "../actions";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
-/** Formulario de inicio de sesión (FR-001). Sin enlace de registro: las cuentas las crea el superadministrador. */
+/** Formulario de inicio de sesión (FR-001). El enlace al registro público (D9) está en la página. */
 export function LoginForm() {
   const [state, action, pending] = useActionState<SignInState, FormData>(signIn, null);
   const error = state && !state.ok ? state.error : null;
@@ -30,11 +31,7 @@ export function LoginForm() {
         required
         error={error?.fieldErrors?.password?.[0]}
       />
-      {error && !error.fieldErrors ? (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {error.message}
-        </p>
-      ) : null}
+      <ErrorDialog error={error} />
       <Button type="submit" pending={pending} className="w-full">
         Iniciar sesión
       </Button>

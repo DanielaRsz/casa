@@ -3,6 +3,7 @@
 import { Sparkles } from "lucide-react";
 import { Button } from "@/core/ui/Button";
 import type { FoodLookup } from "./useFoodLookup";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 /** Invita a analizar con IA lo que no está (exacto) en el catálogo. */
 export function AiFoodPrompt({ name, lookup }: { name: string; lookup: FoodLookup }) {
@@ -23,7 +24,7 @@ export function AiFoodPrompt({ name, lookup }: { name: string; lookup: FoodLooku
         {lookup.analyzing ? null : <Sparkles aria-hidden className="size-5" />}
         Analizar con IA
       </Button>
-      {lookup.analyzeError ? <p role="alert" className="text-sm text-red-700">{lookup.analyzeError}</p> : null}
+      <ErrorDialog error={lookup.analyzeError} />
     </div>
   );
 }

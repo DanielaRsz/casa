@@ -13,6 +13,7 @@ import { FoodSearchInput } from "@/modules/foods/components/FoodSearchInput";
 import { useFoodLookup } from "@/modules/foods/components/useFoodLookup";
 import { upsertPantryItem } from "../actions";
 import type { PantryItem } from "../schemas";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 type Props = {
   /** Producto a editar; sin él, es un alta manual. */
@@ -112,9 +113,7 @@ export function PantryItemForm({ item, initialName = "", triggerLabel, triggerVa
           </div>
           <Field label="Caducidad (opcional)" name="expires_on" type="date" value={expiresOn}
             onChange={(event) => setExpiresOn(event.target.value)} error={fieldError("expires_on")} />
-          {error && !error.fieldErrors ? (
-            <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error.message}</p>
-          ) : null}
+          <ErrorDialog error={error} onClose={() => setError(null)} />
           {lookup.advice?.level === "evitar" ? (
             <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
               Puedes guardarlo de todos modos, pero alguien de tu hogar no debería comerlo.

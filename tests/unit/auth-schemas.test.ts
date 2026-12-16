@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ChangePasswordSchema, SignInSchema } from "@/modules/auth/schemas";
+import { ChangePasswordSchema, SignInSchema, SignUpSchema } from "@/modules/auth/schemas";
 
 // T035 — esquemas de inicio de sesión y cambio de contraseña.
 const firstMessage = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
@@ -52,5 +52,27 @@ describe("ChangePasswordSchema", () => {
     expect(result.success).toBe(false);
     expect(result.error?.issues[0]?.path).toEqual(["confirm"]);
     expect(firstMessage(result)).toBe("Las contraseñas no coinciden.");
+  });
+});
+
+// D9 — registro público.
+describe("SignUpSchema", () => {
+  it("acepta un registro válido y normaliza el correo", () => {
+    const result = SignUpSchema.safeParse({ email: " Nueva@Casa.MX", password: "secreta123", confirm: "secreta123" });
+    expect(result.success).toBe(true);
+    expect(result.data?.email).toBe("nueva@casa.mx");
+  });
+
+  it("exige letra y número, como Supabase Auth", () => {
+    expect(firstMessage(SignUpSchema.safeParse({ email: "a@b.mx", password: "12345678", confirm: "12345678" })))
+      .toBe("La contraseña debe incluir al menos una letra.");
+    expect(firstMessage(SignUpSchema.safeParse({ email: "a@b.mx", password: "abcdefgh", confirm: "abcdefgh" })))
+      .toBe("La contraseña debe incluir al menos un número.");
+  });
+
+  it("rechaza contraseñas que no coinciden en el campo de confirmación", () => {
+    const result = SignUpSchema.safeParse({ email: "a@b.mx", password: "secreta123", confirm: "secreta124" });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(["confirm"]);
   });
 });

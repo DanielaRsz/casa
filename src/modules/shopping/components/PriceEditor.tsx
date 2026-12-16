@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { MoneyText, type PriceSource } from "@/core/ui/MoneyText";
 import { formatMXN } from "@/core/money";
 import { correctPrice } from "../actions";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 type Props = { itemId: string; cents: number; source: PriceSource; editable: boolean };
 
@@ -54,7 +55,7 @@ export function PriceEditor({ itemId, cents, source, editable }: Props) {
           Cancelar
         </button>
       </div>
-      {message ? <p role="alert" className="text-xs text-red-600">{message}</p> : null}
+      <ErrorDialog error={message} onClose={() => setMessage(null)} />
     </div>
   );
 }

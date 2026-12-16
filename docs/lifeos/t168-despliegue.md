@@ -1,8 +1,13 @@
 # T168 — Despliegue remoto: procedimiento preparado
 
 - **Preparado:** 2026-12-09; **actualizado y ensayado de nuevo el 2026-12-10** con las diez
-  migraciones pendientes (Fases 0 a 5). **Estado: NO ejecutado.** Requiere autorización expresa (D5)
-  y la contraseña de la base, que solo tiene el responsable del proyecto.
+  migraciones pendientes (Fases 0 a 5).
+- **Estado (2026-12-10): base de datos ✅ ejecutada** por el responsable del proyecto: caso A;
+  respaldo, `repair` de las 3 aplicadas, `db push --include-all` de las 10 sin errores y
+  `verify.sql` con todas las filas en `ok` y los conteos iguales al preflight (1 cuenta, 34
+  alacena, 33 precios, 3 menús, 135 platillos, 30 compras, 1 receta, 4 uso de IA; 1 dependiente
+  migrado con su tutor). Resultados y respaldo fuera del repositorio, en
+  `%USERPROFILE%\respaldos-casa\t168\`. **Falta el despliegue de la app (§7).**
 - **Alcance:** aplicar en el Supabase remoto las diez migraciones pendientes y desplegar la
   aplicación en Vercel Hobby (T168 de `specs/001-casaweb-meal-planner/tasks.md`). No cambia
   el alcance funcional de ninguna fase.
@@ -289,3 +294,34 @@ Solo se exige lo que la base hace cumplir (FK, checks y triggers). No se exigen:
 - **R6 — Resuelto (Fase 3 y 2026-12-10):** los dependientes sin persona y sin tutor se eliminan
   desde la Fase 3, y desde `20261216000000` también los que se quedan sin tutor. En el entorno
   local quedan 0.
+
+## 9. Segunda actualización del remoto y publicación (2026-12-16)
+
+Autorizada por el responsable el 2026-12-16. Lleva al remoto las 3 migraciones nuevas y publica
+la app por primera vez.
+
+**Base de datos.** El historial remoto ya está sincronizado (13 versiones), así que no hace falta
+`repair` ni `--include-all`. Todo está en `scripts/t168/actualizar-remoto.ps1`, que se ejecuta desde
+una terminal propia (la contraseña la escribe el responsable):
+1. Respaldo completo en `%USERPROFILE%\respaldos-casa\actualizacion-<fecha>\`, comprobando que
+   `data.sql` incluye `auth.users`.
+2. `db push --dry-run`: se detiene si no lista exactamente `20261217000000`, `20261218000000` y
+   `20261218000100`.
+3. Confirmación escrita (`APLICAR`) y `db push`.
+4. Verificación de solo lectura: historial, columnas nuevas, `body_measurements` con un primer
+   registro por cada perfil con peso, `wardrobe_items`, bucket `wardrobe` privado y RLS activa.
+   Las consultas se probaron contra la base local (todas en `t`).
+
+**App (después de la verificación).**
+1. Repositorio privado en GitHub (desde la web; `gh` no está instalado), `git remote add origin`
+   y `git push -u origin main`.
+2. Vercel → *Add New Project* → importar el repositorio. Variables de *Production*:
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+   `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`, con los valores del remoto
+   (los de `.env.local`, no los de `.env.development.local`).
+3. Supabase → Authentication → URL Configuration: *Site URL* = la URL de Vercel; *Redirect URLs*:
+   agregar `https://<url-de-vercel>/auth/confirmar`. **Sigue sin usarse `supabase config push`.**
+4. Registro público (D9): en Authentication → Sign In / Providers activar «Allow new users to sign
+   up» solo cuando se quiera abrir; recomendado con «Confirm email» y SMTP propio.
+5. Pruebas de humo de §7 y, además: ajustar calorías y guardar; registrar un peso en `/cuerpo`;
+   dar de alta una prenda con foto en `/ropa` (sube al bucket privado y se ve con URL firmada).

@@ -9,6 +9,7 @@ import { setUserActive } from "../actions";
 import type { AccountRow } from "../queries";
 import { DeleteUserDialog } from "./DeleteUserDialog";
 import { ResetPasswordDialog } from "./ResetPasswordDialog";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 type Props = { account: AccountRow; isSelf: boolean };
 
@@ -70,11 +71,7 @@ export function UserRow({ account, isSelf }: Props) {
           </>
         )}
       </div>
-      {error ? (
-        <p role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
-      ) : null}
+      <ErrorDialog error={error} onClose={() => setError(null)} />
     </li>
   );
 }

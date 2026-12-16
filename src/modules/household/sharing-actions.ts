@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 import { requireUser } from "@/modules/auth/guards";
 import { fromZodError, ok, type ActionResult } from "@/core/result";
+import { purgeOrphanWardrobePhotos } from "@/modules/wardrobe/cleanup";
 import {
   CoGuardianSchema,
   HouseholdIdSchema,
@@ -97,20 +98,25 @@ export async function transferOwnership(input: unknown): Promise<ActionResult<nu
 
 /** El owner quita a un miembro del hogar. */
 export async function removeMember(input: unknown): Promise<ActionResult<null>> {
-  return run(HouseholdMemberSchema, input, (data) => ({
+  const result = await run<typeof HouseholdMemberSchema>(HouseholdMemberSchema, input, (data) => ({
     name: "remove_household_member",
     args: { p_household_id: data.householdId, p_user_id: data.userId },
   }));
+  // Un dependiente que se queda sin tutor se elimina (D7): se borran también sus fotos de ropa.
+  if (result.ok) await purgeOrphanWardrobePhotos();
+  return result;
 }
 
 /** La cuenta sale del hogar. El último owner no puede (debe transferir antes). */
 export async function leaveHousehold(input: unknown): Promise<ActionResult<null>> {
-  return run(
+  const result = await run<typeof HouseholdIdSchema>(
     HouseholdIdSchema,
     input,
     (data) => ({ name: "leave_household", args: { p_household_id: data.householdId } }),
     { allPaths: true },
   );
+  if (result.ok) await purgeOrphanWardrobePhotos();
+  return result;
 }
 
 /** El owner pone o quita (vacío) el nombre del hogar. */

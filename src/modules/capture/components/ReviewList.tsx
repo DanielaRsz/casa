@@ -10,6 +10,7 @@ import type { Unit } from "@/core/units";
 import { ReviewItemSchema, type CaptureKind } from "../schemas";
 import { ReviewItemRow } from "./ReviewItemRow";
 import { draftToItem, type ReviewDraft } from "./useCaptureFlow";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 /** Producto que ya está en la alacena, para avisar «ya lo tienes» al revisar. */
 export type PantryStockItem = { name: string; normalized_name: string; quantity: number; unit: Unit };
@@ -83,9 +84,7 @@ export function ReviewList({ kind, pantry, items, onItemsChange, onAdd, onDone }
       <Button variant="fantasma" onClick={onAdd}>
         <Plus aria-hidden className="size-5" /> Agregar producto
       </Button>
-      {error ? (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error.message}</p>
-      ) : null}
+      <ErrorDialog error={error} onClose={() => setError(null)} />
       <div className="sticky bottom-20 grid grid-cols-[1fr_2fr] gap-2 bg-white/95 py-2">
         <Button variant="secundario" onClick={() => onDone(false)} disabled={pending}>Descartar</Button>
         <Button onClick={save} pending={pending} disabled={items.length === 0}>Guardar en alacena</Button>

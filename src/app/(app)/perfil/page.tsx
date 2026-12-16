@@ -6,6 +6,7 @@ import { HealthRecommendations } from "@/modules/health/components/HealthRecomme
 import { HouseholdLink } from "@/modules/household/components/HouseholdLink";
 import { ProfileForm } from "@/modules/profile/components/ProfileForm";
 import { getProfile } from "@/modules/profile/queries";
+import { WardrobeLink } from "@/modules/wardrobe/components/WardrobeLink";
 
 export const metadata: Metadata = { title: "Perfil" };
 
@@ -30,6 +31,8 @@ export default async function ProfilePage() {
         </section>
 
         <HouseholdLink supabase={supabase} />
+
+        <WardrobeLink />
 
         <HealthRecommendations conditions={profile.healthConditions} />
 

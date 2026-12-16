@@ -79,7 +79,7 @@ mexicanos (MXN), que aprovecha primero lo que ya tiene en casa y lo que está po
 
 ### User Story 1 - Acceso administrado a la app (Priority: P1)
 
-No existe el registro público. El superadministrador crea la cuenta de cada usuario desde el
+No existe el registro público. **(Reemplazado el 2026-12-10 por la decisión D9 de docs/lifeos/plan.md: hay registro en /registro.)** El superadministrador crea la cuenta de cada usuario desde el
 apartado "Usuarios", con un correo y una contraseña temporal, y le entrega esas credenciales por
 fuera de la app. En su primer inicio de sesión, el usuario debe crear su propia contraseña. Desde
 ese mismo apartado, el superadministrador puede desactivar, reactivar, restablecer la contraseña

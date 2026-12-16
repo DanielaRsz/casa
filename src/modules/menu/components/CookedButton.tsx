@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CheckCircle2, CookingPot } from "lucide-react";
 import { ConfirmDialog } from "@/core/ui/ConfirmDialog";
 import { markCooked } from "../actions";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 type Props = { dishId: string; cooked: boolean };
 
@@ -38,7 +39,7 @@ export function CookedButton({ dishId, cooked }: Props) {
           setError(result.ok ? null : result.error.message);
         }}
       />
-      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
+      <ErrorDialog error={error} onClose={() => setError(null)} />
     </div>
   );
 }

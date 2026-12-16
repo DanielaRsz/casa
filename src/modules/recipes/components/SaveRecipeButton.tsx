@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Bookmark, BookmarkCheck } from "lucide-react";
 import { Button } from "@/core/ui/Button";
 import { saveRecipe } from "../actions";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 type Props = { dishId: string; saved: boolean };
 
@@ -27,7 +28,7 @@ export function SaveRecipeButton({ dishId, saved: initialSaved }: Props) {
         {saved ? <BookmarkCheck aria-hidden className="size-5 text-emerald-600" /> : <Bookmark aria-hidden className="size-5" />}
         {saved ? "Guardada ✓" : "Guardar receta"}
       </Button>
-      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
+      <ErrorDialog error={error} onClose={() => setError(null)} />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import type { ActionError } from "@/core/result";
 import { createUser } from "../actions";
 import { generateTempPassword } from "../lib/temp-password";
 import { CredentialNotice } from "./CredentialNotice";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 /** Alta de una cuenta con contraseña temporal (FR-002). */
 export function CreateUserForm() {
@@ -68,11 +69,7 @@ export function CreateUserForm() {
           Generar
         </Button>
       </div>
-      {error && !error.fieldErrors ? (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {error.message}
-        </p>
-      ) : null}
+      <ErrorDialog error={error} onClose={() => setError(null)} />
       <Button type="submit" pending={pending}>
         <UserPlus aria-hidden className="size-5" />
         Crear cuenta

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireSuperadmin } from "@/modules/auth/guards";
 import { createSupabaseAdminClient } from "@/core/supabase/admin";
 import { fail, fromZodError, ok, type ActionResult } from "@/core/result";
+import { purgeOrphanWardrobePhotos } from "@/modules/wardrobe/cleanup";
 import { CreateUserSchema, DeleteUserSchema, ResetPasswordSchema, SetActiveSchema } from "./schemas";
 
 const USERS_PATH = "/admin/usuarios";
@@ -125,6 +126,9 @@ export async function deleteUser(input: unknown): Promise<ActionResult<null>> {
   if (error) {
     return fail("ERROR_INESPERADO");
   }
+  // La cascada borró sus prendas y las de sus dependientes sin tutor; aquí se borran sus fotos.
+  // No lista ni cuenta nada del guardarropa (D3).
+  await purgeOrphanWardrobePhotos();
 
   revalidatePath(USERS_PATH);
   return ok(null);

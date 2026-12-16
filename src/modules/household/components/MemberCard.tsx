@@ -1,12 +1,17 @@
 "use client";
 
 import { useId } from "react";
-import { ChevronDown, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, LineChart, Trash2 } from "lucide-react";
 import { AVATAR_GRADIENTS, computeTargets, GOAL_INFO, initials } from "../members";
 import { parseDraft, type MemberDraft } from "../member-draft";
 import { MemberBodyFields, MemberGoalFields } from "./MemberFields";
 import { MemberTasteFields } from "./MemberTasteFields";
+import { CalorieAdjust } from "./CalorieAdjust";
 import { TargetsPanel } from "./TargetsPanel";
+
+/** Los integrantes guardados tienen como id su sujeto personal (uuid); los nuevos, uno temporal. */
+const SAVED_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type CardProps = {
   draft: MemberDraft;
@@ -24,6 +29,7 @@ export function MemberCard({ draft, index, open, onToggle, onChange, onSelfChang
   const { member, errors } = parseDraft(draft);
   const targets = member ? computeTargets(member) : null;
   const gradient = AVATAR_GRADIENTS[index % AVATAR_GRADIENTS.length];
+  const saved = SAVED_ID.test(draft.id);
 
   return (
     <li className={`card overflow-hidden transition-shadow ${open ? "ring-2 ring-brand/25" : ""}`}>
@@ -48,11 +54,14 @@ export function MemberCard({ draft, index, open, onToggle, onChange, onSelfChang
             ) : null}
             {targets ? (
               <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand-dark tabular-nums">
-                {targets.kcal.toLocaleString("es-MX")} kcal/día
+                {targets.kcal.toLocaleString("es-MX")} kcal/día{targets.manual ? " · manual" : ""}
               </span>
             ) : (
               <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">Faltan datos</span>
             )}
+            {targets?.warnings.some((warning) => warning.level === "alto") ? (
+              <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-800">⚠ Revisa su meta</span>
+            ) : null}
           </span>
         </span>
         <ChevronDown aria-hidden className={`size-5 shrink-0 text-neutral-400 transition-transform ${open ? "rotate-180" : ""}`} />
@@ -73,13 +82,30 @@ export function MemberCard({ draft, index, open, onToggle, onChange, onSelfChang
             </ul>
           ) : null}
 
+          {saved ? (
+            <Link href={`/cuerpo?sujeto=${draft.id}`}
+              className="pressable flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-neutral-200 bg-white text-sm font-semibold text-brand-dark">
+              <LineChart aria-hidden className="size-4" /> Historial de peso y meta
+            </Link>
+          ) : (
+            <p className="text-xs text-neutral-500">Guarda el perfil para registrar su historial de peso en Cuerpo.</p>
+          )}
+
           <TargetsPanel draft={draft} targets={targets} />
+          <CalorieAdjust draft={draft} targets={targets} onChange={onChange} />
 
           {onRemove ? (
             <button type="button" onClick={onRemove}
               className="flex min-h-11 items-center justify-center gap-2 rounded-2xl text-sm font-semibold text-red-600 hover:bg-red-50">
               <Trash2 aria-hidden className="size-4" /> Quitar a {draft.name || "este integrante"}
             </button>
+          ) : null}
+          {onRemove && saved ? (
+            <p className="text-center text-xs text-neutral-500">
+              {draft.self
+                ? "Si quitas tu persona, al guardar se borran tus medidas y tu meta de peso; tu historial de peso se conserva."
+                : "Al guardar, se borran sus datos y su historial de peso, salvo que otra cuenta también lo tutele."}
+            </p>
           ) : null}
         </div>
       ) : null}

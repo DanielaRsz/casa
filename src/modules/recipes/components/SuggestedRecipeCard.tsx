@@ -8,6 +8,7 @@ import { NutritionInline } from "@/modules/menu/components/NutritionFacts";
 import { MEAL_LABEL } from "@/modules/menu/schemas";
 import { saveSuggestedRecipe } from "../library-actions";
 import type { SuggestedRecipe } from "../schemas";
+import { ErrorDialog } from "@/core/ui/ErrorDialog";
 
 const qty = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 1 });
 
@@ -67,7 +68,7 @@ export function SuggestedRecipeCard({ recipe, onSaved }: { recipe: SuggestedReci
         {pending ? null : <Bookmark aria-hidden className="size-5" />}
         Guardar en mis recetas
       </Button>
-      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
+      <ErrorDialog error={error} onClose={() => setError(null)} />
     </article>
   );
 }

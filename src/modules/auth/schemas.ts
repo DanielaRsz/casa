@@ -27,3 +27,18 @@ export const ChangePasswordSchema = z
     error: "Las contraseñas no coinciden.",
   });
 export type ChangePasswordInput = z.infer<typeof ChangePasswordSchema>;
+
+/** Registro público (D9): correo y contraseña con la misma política que el cambio de contraseña. */
+export const SignUpSchema = z
+  .object({
+    email,
+    password: password
+      .regex(/\p{L}/u, { error: "La contraseña debe incluir al menos una letra." })
+      .regex(/\d/, { error: "La contraseña debe incluir al menos un número." }),
+    confirm: z.string({ error: "Confirma tu contraseña." }),
+  })
+  .refine((data) => data.password === data.confirm, {
+    path: ["confirm"],
+    error: "Las contraseñas no coinciden.",
+  });
+export type SignUpInput = z.infer<typeof SignUpSchema>;

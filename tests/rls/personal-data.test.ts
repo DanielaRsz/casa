@@ -62,6 +62,21 @@ describe("RLS de los datos personales", () => {
     expect(saved[1]).toMatchObject({ sex: "hombre", age: 8, likes: ["tacos"] });
   });
 
+  it("guarda y lee el ajuste manual de calorías; vacío o fuera de rango queda automático", async () => {
+    const base = saved.map((member) => ({ ...member }));
+    const withAdjust = base.map((member, index) => (index === 0 ? { ...member, kcalAdjust: -500 } : member));
+    expect((await save(actors.a, a.householdId, withAdjust)).error).toBeNull();
+    expect((await list(actors.a, a.householdId))[0]).toMatchObject({ kcalAdjust: -500 });
+
+    const outOfRange = base.map((member, index) => (index === 0 ? { ...member, kcalAdjust: 5000 } : member));
+    expect((await save(actors.a, a.householdId, outOfRange)).error).toBeNull();
+    expect((await list(actors.a, a.householdId))[0]).not.toHaveProperty("kcalAdjust");
+
+    expect((await save(actors.a, a.householdId, base)).error).toBeNull();
+    saved = await list(actors.a, a.householdId);
+    expect(saved[0]).not.toHaveProperty("kcalAdjust");
+  });
+
   it("cada dependiente es un sujeto propio, con su persona en el hogar y la cuenta como tutora", async () => {
     const admin = adminClient();
     const leo = saved[1]!.id;

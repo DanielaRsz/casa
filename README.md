@@ -51,7 +51,9 @@ En resumen:
    - Para un proyecto que ya tiene datos no se usa el SQL Editor: sigue
      [docs/lifeos/t168-despliegue.md](docs/lifeos/t168-despliegue.md) (respaldo, historial de
      migraciones y verificación).
-   - Crea tu usuario en *Authentication → Users → Add user* (con *Auto Confirm User*).
+   - Crea tu usuario en *Authentication → Users → Add user* (con *Auto Confirm User*), o activa el
+     registro público (*Authentication → Sign In / Providers → Allow new users to sign up*) y
+     regístrate en `/registro` (decisión D9 de [docs/lifeos/plan.md](docs/lifeos/plan.md)).
    - Hazte superadministrador:
      ```sql
      update public.accounts set role = 'superadmin', must_change_password = false

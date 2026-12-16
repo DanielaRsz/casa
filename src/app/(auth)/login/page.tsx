@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CookingPot } from "lucide-react";
 import { LoginForm } from "@/modules/auth/components/LoginForm";
@@ -30,6 +31,11 @@ export default async function LoginPage({ searchParams }: Props) {
         <p className="text-sm text-neutral-600">Escanea. Planea. Come mejor. Desperdicia menos.</p>
       </header>
 
+      {motivo === "enlace" ? (
+        <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          El enlace de confirmación no es válido o ya venció. Inicia sesión o regístrate de nuevo.
+        </p>
+      ) : null}
       {motivo === "inactiva" ? (
         <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
           Tu cuenta está desactivada. Contacta al administrador.
@@ -48,9 +54,14 @@ export default async function LoginPage({ searchParams }: Props) {
         </section>
       )}
 
-      <p className="text-center text-xs text-neutral-500">
-        ¿No tienes cuenta? Pídela al administrador de tu hogar.
-      </p>
+      {configured ? (
+        <p className="text-center text-sm text-neutral-600">
+          ¿No tienes cuenta?{" "}
+          <Link href="/registro" className="font-semibold text-brand underline">
+            Regístrate
+          </Link>
+        </p>
+      ) : null}
     </main>
   );
 }

@@ -5,7 +5,17 @@ import { Crop } from "lucide-react";
 import { Button } from "@/core/ui/Button";
 import { cropImage, type CropRect } from "../lib/crop-image";
 
-type Props = { url: string; blob: Blob; index: number; total: number; onCropped: (blob: Blob) => void };
+type Props = {
+  url: string;
+  blob: Blob;
+  index: number;
+  total: number;
+  onCropped: (blob: Blob) => void;
+  /** Textos opcionales para reutilizar el recorte fuera del ticket (SmartWardrobe). */
+  title?: string;
+  hint?: string;
+  alt?: string;
+};
 type Drag = { mode: "move" | "resize"; startX: number; startY: number; rect: CropRect };
 
 const MIN = 0.1;
@@ -15,7 +25,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(Math.max(val
  * Recorte obligatorio del ticket (FR-029): rectángulo arrastrable y redimensionable con el dedo.
  * Solo la zona recortada se envía a la IA.
  */
-export function TicketCropper({ url, blob, index, total, onCropped }: Props) {
+export function TicketCropper({ url, blob, index, total, onCropped, title, hint, alt = "Ticket a recortar" }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const [rect, setRect] = useState<CropRect>({ x: 0.1, y: 0.2, width: 0.8, height: 0.5 });
@@ -55,14 +65,14 @@ export function TicketCropper({ url, blob, index, total, onCropped }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm font-medium">Ticket {index + 1} de {total}</p>
+      <p className="text-sm font-medium">{title ?? `Ticket ${index + 1} de ${total}`}</p>
       <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-        Encuadra solo los productos y precios; deja fuera datos de tarjeta, RFC o nombres.
+        {hint ?? "Encuadra solo los productos y precios; deja fuera datos de tarjeta, RFC o nombres."}
       </p>
       <div ref={boxRef} className="relative touch-none overflow-hidden rounded-xl bg-neutral-900 select-none"
         onPointerMove={move} onPointerUp={() => (drag.current = null)} onPointerCancel={() => (drag.current = null)}>
         {/* eslint-disable-next-line @next/next/no-img-element -- blob local, no optimizable */}
-        <img src={url} alt="Ticket a recortar" className="block w-full opacity-50" draggable={false} />
+        <img src={url} alt={alt} className="block w-full opacity-50" draggable={false} />
         <div onPointerDown={(event) => begin(event, "move")} aria-label="Zona de recorte"
           className="absolute cursor-move border-2 border-white shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]"
           style={{ left: pct(rect.x), top: pct(rect.y), width: pct(rect.width), height: pct(rect.height) }}>
